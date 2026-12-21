@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs: Incident Escape Room</title>
+<meta name="description" content="How to connect Incident Escape Room to Claude, its tools, rules, scoring, team games and troubleshooting.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="pager" role="region" aria-label="Page title">
+  <div class="wrap"><p>Docs</p></div>
+</div>
+<nav class="wrap site-nav" aria-label="Site">
+  <a class="name" href="/"><img src="/icon-512.png" alt="" width="28" height="28">Incident Escape Room</a>
+  <ul>
+    <li><a href="/docs/" aria-current="page">Docs</a></li>
+    <li><a href="/privacy/">Privacy</a></li>
+    <li><a href="https://github.com/njrkay/incident-escape-room">GitHub</a></li>
+  </ul>
+</nav>
+
+<main class="wrap">
+  <h1>How to play</h1>
+  <p class="lede">Incident Escape Room is incident-response practice for on-call engineers and SREs, served as a remote MCP server. Claude calls its tools; you talk to Claude in plain words.</p>
+
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#connect">Connect</a></li>
+      <li><a href="#play">Play a game</a></li>
+      <li><a href="#packs">Scenario packs</a></li>
+      <li><a href="#respond">Respond like an incident commander</a></li>
+      <li><a href="#scoring">Rules and scoring</a></li>
+      <li><a href="#teams">Team games</a></li>
+      <li><a href="#facilitator">Facilitated drills</a></li>
+      <li><a href="#series">Practice series</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#examples">Example prompts</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+      <li><a href="#reviewers">For reviewers</a></li>
+      <li><a href="#data">Data</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="connect">Connect</h2>
+  <ol class="steps">
+    <li>Open the <a href="https://claude.ai/directory/incident-escape-room">Incident Escape Room listing in Claude's connectors directory</a> and add it. There is no sign-in.</li>
+    <li>In a new chat, ask Claude to start an incident.</li>
+  </ol>
+  <p>To add it by address instead, open Settings, then Connectors, choose Add custom connector and paste <code>https://mcp-incident.karthikrenganathan.com/mcp</code>, with authentication left empty. Any MCP client that supports Streamable HTTP can use the same address.</p>
+
+  <h2 id="play">Play a game</h2>
+  <ol class="steps">
+    <li><strong>Start.</strong> Claude calls <code>start_incident</code> and shows the alert, the components and your game code.</li>
+    <li><strong>Investigate.</strong> Each check is one action on one component: logs, metrics, config, recent_deploys, processes, disk, network, dependencies, events, traces (where a request spends its time), metrics_yesterday (the same metrics at the same time yesterday), and for network devices routes, firewall_rules and packet_capture. Outputs are simulated, at most 40 lines, and start with SIMULATED.</li>
+    <li><strong>Respond.</strong> Stop the customer impact, set the severity, page the right team and update the status page (see below).</li>
+    <li><strong>Diagnose.</strong> Name the component and one of 23 fault categories, and cite the step numbers that show it.</li>
+    <li><strong>Review.</strong> When the game ends, read the postmortem and its debrief.</li>
+  </ol>
+  <ul>
+    <li>Not every check fits every component (a DNS server has no disk). Those checks return a short note and cost nothing.</li>
+    <li>Some scenarios have more than one possible root cause behind the same alert. The seed picks one, so a scenario you have solved can surprise you next time.</li>
+    <li>Some outputs are red herrings: real-looking problems that did not cause this incident.</li>
+  </ul>
+
+  <h2 id="packs">Scenario packs</h2>
+  <p>21 original, fictional scenarios in four packs. Everything is vendor-neutral: no real cloud products or companies.</p>
+  <ul>
+    <li><strong>Applications</strong> (12): web shops, payments, partner integrations, search, email and mobile back ends. Two of them have two possible root causes behind the same alert.</li>
+    <li><strong>Networking</strong> (4): firewalls, routing, site-to-site tunnels and outbound gateways.</li>
+    <li><strong>Cloud infrastructure</strong> (3): availability zones, cloud permissions and account limits.</li>
+    <li><strong>Kubernetes</strong> (2): node resources and rollouts.</li>
+  </ul>
+  <p>Ask for a pack by name, for example "start an intermediate networking incident".</p>
+
+  <h2 id="respond">Respond like an incident commander</h2>
+  <ul>
+    <li><strong>Mitigate</strong> with <code>mitigate</code>: roll back, restart, scale out, add capacity, fail over, flush a cache, turn off a feature, shed load or rotate credentials. Each scenario decides what helps, what does nothing and what makes things worse. Five per game.</li>
+    <li><strong>Declare a severity</strong> with <code>declare_severity</code>, from sev1 (worst) to sev4.</li>
+    <li><strong>Escalate</strong> with <code>escalate</code> to the database, network, platform, application, security or vendor support team.</li>
+    <li><strong>Update the status page</strong> with <code>update_status_page</code>: a state and how badly customers are affected.</li>
+  </ul>
+  <p>All of these are recorded in the team timeline. The postmortem shows what a good response looked like.</p>
+
+  <h2 id="scoring">Rules and scoring</h2>
+  <ul>
+    <li>Three hints per game, from vague to specific. Each costs 100 points.</li>
+    <li>Three diagnosis attempts. A partly correct answer tells you whether the component or the cause was right, and counts as a miss.</li>
+    <li>Where a fault fairly fits two categories (a bad firewall change is also a bad config change), either counts as correct.</li>
+    <li>Each scenario has a par: the checks a good investigation needs. Each extra check costs 25 points. Repeating a check your team already ran is free.</li>
+    <li>Citing at least two key pieces of evidence with a correct diagnosis earns 100 points.</li>
+    <li>Only a solved game scores. A third miss or giving up scores 0.</li>
+  </ul>
+  <p class="formula">diagnosis score = 1000 &minus; 25 &times; extra checks &minus; 100 &times; hints &minus; 150 &times; misses + 100 for evidence</p>
+  <p>Grades come from the diagnosis score: 900 and above Incident commander, 700 to 899 Senior on-call, 500 to 699 On-call, below 500 Shadowing.</p>
+  <p>A solved game also earns a response score of up to 250 points, added to the total:</p>
+  <ul>
+    <li>+100 if a mitigation stopped customer impact, or +50 if one helped</li>
+    <li>&minus;50 for each mitigation that made things worse</li>
+    <li>+50 if your latest severity is right, +50 if your latest status page update has the right impact, +50 if the first team you paged is a right one</li>
+  </ul>
+
+  <h2 id="teams">Team games</h2>
+  <ul>
+    <li>Start with more than one player ("start a team incident for 3 players") and share the game code.</li>
+    <li>Each teammate asks their own Claude to join with that code and gets the next seat number. No names are asked for.</li>
+    <li>Use your seat number in your calls, so the timeline shows who did what. Claude is told which seat to use when you join.</li>
+    <li>The team shares checks, hints, attempts and mitigations. <code>get_game_status</code> shows the whole timeline.</li>
+    <li>Seats are labels, not accounts: anyone with the game code can act for any seat. Share codes only with your team.</li>
+  </ul>
+
+  <h2 id="facilitator">Facilitated drills</h2>
+  <p>For team leads, game days and classes, in the style of a "Wheel of Misfortune" session:</p>
+  <ol class="steps">
+    <li>Ask Claude to "start a facilitated team incident for 4 players". You get a game code and a separate facilitator key, and you do not take a seat.</li>
+    <li>Share only the game code. Players join from their own Claude chats.</li>
+    <li>Use <code>get_facilitator_view</code> to see the answer, each check marked as key evidence, red herring or nothing useful, and progress along the ideal path.</li>
+    <li>Use <code>inject_event</code> to add a curveball: a second page, a stakeholder asking for an update, a severity upgrade, a misleading tip or a teammate pulled away.</li>
+  </ol>
+  <ul>
+    <li>Keep the facilitator key to yourself: it shows the answer.</li>
+    <li>Your own dashboard shows the game but not the player buttons, because players act from their own chats.</li>
+    <li>To end a drill early, ask Claude to give up the game with your facilitator key.</li>
+  </ul>
+
+  <h2 id="series">Practice series</h2>
+  <ul>
+    <li>Ask Claude to "start a practice series of the beginner scenarios for 14 days". You get a series code.</li>
+    <li>Share it. Each person starts games with that series code; results are reported to the series when each game ends.</li>
+    <li><code>get_series_report</code> shows progress per scenario: games solved, average scores, checks over par, hints used and how often impact was mitigated.</li>
+    <li>The report is anonymous: no names and no game codes. The series is deleted at its end time, 30 days at most.</li>
+  </ul>
+
+  <h2 id="dashboard">Dashboard</h2>
+  <p>In Claude apps that show interactive views, <code>start_incident</code>, <code>join_incident</code> and <code>get_game_status</code> also open the incident room, a live dashboard:</p>
+  <ul>
+    <li>The pager: severity, alert, when it fired and whether customers are still affected</li>
+    <li>Vital signs: checks against par, hints, attempts and mitigations left, time left, and each player's colour</li>
+    <li>A map of the system, shaded by where the team has looked. Select a component to see what was checked there and to ask Claude to run a check or a mitigation on it.</li>
+    <li>The incident commander checklist: mitigate, declare a severity, escalate, update the status page, find the root cause</li>
+    <li>New developments, and the team timeline with an icon for each kind of action</li>
+  </ul>
+  <p>Buttons in the dashboard post an ordinary message to Claude in the chat, so every action still goes through Claude and the tools. The dashboard shows only what the text shows, never the answer before the game ends.</p>
+
+  <h2 id="tools">Tools</h2>
+  <p>The server has 17 tools. You never call them yourself: ask Claude in plain words and it picks the tool. Each tool tells Claude whether it only reads or changes something, so Claude can ask you before anything that cannot be undone. Only the fictional game ever changes.</p>
+  <table>
+    <thead><tr><th scope="col">Tool</th><th scope="col">Safety</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#tool-list_scenarios"><code>list_scenarios</code></a></td><td>Read-only</td></tr>
+      <tr><td><a href="#tool-start_incident"><code>start_incident</code></a></td><td>Write: creates a game</td></tr>
+      <tr><td><a href="#tool-join_incident"><code>join_incident</code></a></td><td>Write: takes a seat</td></tr>
+      <tr><td><a href="#tool-investigate"><code>investigate</code></a></td><td>Write: records a step (safe to repeat)</td></tr>
+      <tr><td><a href="#tool-mitigate"><code>mitigate</code></a></td><td>Write: changes the fictional system</td></tr>
+      <tr><td><a href="#tool-declare_severity"><code>declare_severity</code></a></td><td>Write</td></tr>
+      <tr><td><a href="#tool-escalate"><code>escalate</code></a></td><td>Write</td></tr>
+      <tr><td><a href="#tool-update_status_page"><code>update_status_page</code></a></td><td>Write</td></tr>
+      <tr><td><a href="#tool-get_hint"><code>get_hint</code></a></td><td>Write: uses a hint</td></tr>
+      <tr><td><a href="#tool-submit_diagnosis"><code>submit_diagnosis</code></a></td><td>Write: uses an attempt</td></tr>
+      <tr><td><a href="#tool-give_up"><code>give_up</code></a></td><td>Destructive: ends the game, cannot be undone</td></tr>
+      <tr><td><a href="#tool-get_game_status"><code>get_game_status</code></a></td><td>Read-only</td></tr>
+      <tr><td><a href="#tool-get_postmortem"><code>get_postmortem</code></a></td><td>Read-only</td></tr>
+      <tr><td><a href="#tool-get_facilitator_view"><code>get_facilitator_view</code></a></td><td>Read-only (needs the facilitator key)</td></tr>
+      <tr><td><a href="#tool-inject_event"><code>inject_event</code></a></td><td>Write (needs the facilitator key)</td></tr>
+      <tr><td><a href="#tool-start_series"><code>start_series</code></a></td><td>Write: creates a series</td></tr>
+      <tr><td><a href="#tool-get_series_report"><code>get_series_report</code></a></td><td>Read-only</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="tool-list_scenarios"><code>list_scenarios</code></h3>
+  <ul>
+    <li><strong>Title:</strong> List incident scenarios</li>
+    <li><strong>What it does:</strong> Lists the scenarios you can play: id, title, pack, level, symptom topics, typical minutes and how many different root causes each can have. Never shows a root cause.</li>
+    <li><strong>Safety:</strong> Read-only</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>pack</code> (optional): applications, networking, cloud or kubernetes</li>
+        <li><code>difficulty</code> (optional): beginner, intermediate, advanced or capstone</li>
+        <li><code>topic</code> (optional): a word such as checkout or latency; a pack name also works</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-start_incident"><code>start_incident</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Start an incident</li>
+    <li><strong>What it does:</strong> Starts a game and returns the alert, the components, the rules and a game code. Shows the dashboard in hosts that support MCP Apps.</li>
+    <li><strong>Safety:</strong> Write: creates a game</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>scenario_id</code> (optional): a scenario id; omit for a random one</li>
+        <li><code>pack</code>, <code>difficulty</code>, <code>topic</code> (optional): narrow the random pick</li>
+        <li><code>seed</code> (optional, 0 to 999999): fixes names, numbers and the root cause for a repeatable game</li>
+        <li><code>max_players</code> (optional, 1 to 6, default 1): seats for players</li>
+        <li><code>lifetime_hours</code> (optional, 1 to 168, default 24): when the game is deleted</li>
+        <li><code>facilitated</code> (optional, default false): run the game for others and get a facilitator key</li>
+        <li><code>series_code</code> (optional): count the game in a practice series</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-join_incident"><code>join_incident</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Join a team incident</li>
+    <li><strong>What it does:</strong> Joins a running team game and takes the next free seat. Says which seat number to use, and shows the alert and the team's actions so far.</li>
+    <li><strong>Safety:</strong> Write: takes a seat</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code>: the 22-character code from <code>start_incident</code></li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-investigate"><code>investigate</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Investigate a component</li>
+    <li><strong>What it does:</strong> Runs one check on one component and returns simulated output, at most 40 lines. Each new check is recorded as a team step and counts toward par; repeating a check the team already ran is free. It is labelled as a write because it changes the game's record, not anything outside the game.</li>
+    <li><strong>Safety:</strong> Write: records a step (safe to repeat)</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>component</code>: a component id from the game, for example <code>orders-db</code></li>
+        <li><code>action</code>: logs, metrics, config, recent_deploys, processes, disk, network, dependencies, events, traces, metrics_yesterday, routes, firewall_rules or packet_capture (not every check fits every component)</li>
+        <li><code>seat</code> (optional, default 1): your seat number</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-mitigate"><code>mitigate</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Mitigate customer impact</li>
+    <li><strong>What it does:</strong> Takes one action on one component to reduce customer impact. The scenario decides whether it stops the impact, helps a little, does nothing or makes things worse. Five per game; mitigations are not investigation steps.</li>
+    <li><strong>Safety:</strong> Write: changes the fictional system</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>component</code>: a component id</li>
+        <li><code>action</code>: rollback_deploy, restart, scale_out, add_capacity, failover, flush_cache, disable_feature, shed_load or rotate_credentials</li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-declare_severity"><code>declare_severity</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Declare the incident severity</li>
+    <li><strong>What it does:</strong> Declares or changes the severity. Recorded in the timeline and judged in the postmortem.</li>
+    <li><strong>Safety:</strong> Write</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>severity</code>: sev1 (worst), sev2, sev3 or sev4</li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-escalate"><code>escalate</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Escalate to another team</li>
+    <li><strong>What it does:</strong> Pages a fictional team into the incident. The reply never says whether it was the right team; the postmortem does.</li>
+    <li><strong>Safety:</strong> Write</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>team</code>: database, network, platform, application, security or vendor_support</li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-update_status_page"><code>update_status_page</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Update the status page</li>
+    <li><strong>What it does:</strong> Posts a customer-facing status update. Recorded in the timeline and judged in the postmortem.</li>
+    <li><strong>Safety:</strong> Write</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>state</code>: investigating, identified, monitoring or resolved</li>
+        <li><code>impact</code>: none, minor, major or critical</li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-get_hint"><code>get_hint</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Get a hint</li>
+    <li><strong>What it does:</strong> Gives the team's next hint, from vague to specific. Three per game, 100 points each.</li>
+    <li><strong>Safety:</strong> Write: uses a hint</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-submit_diagnosis"><code>submit_diagnosis</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Submit a diagnosis</li>
+    <li><strong>What it does:</strong> Checks the diagnosis against the hidden answer: correct, partly correct (right component or right cause) or wrong. Three attempts per game.</li>
+    <li><strong>Safety:</strong> Write: uses an attempt</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>component</code>: the component at fault</li>
+        <li><code>fault_category</code>: one of disk_full, memory_leak_oom, cpu_saturation, connection_pool_exhausted, bad_config_deploy, expired_certificate, dns_failure, dependency_timeout, retry_storm, cache_stampede, queue_backlog, db_lock_contention, clock_skew, upstream_rate_limited, mtu_mismatch, nat_port_exhaustion, route_misconfiguration, firewall_rule_change, zone_outage, permission_denied, quota_exceeded, node_pressure_eviction, probe_misconfiguration</li>
+        <li><code>evidence_steps</code> (optional): step numbers that support it; two key clues earn 100 points</li>
+        <li><code>seat</code> (optional, default 1)</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-give_up"><code>give_up</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Give up and reveal the answer</li>
+    <li><strong>What it does:</strong> Ends the game for the whole team, reveals the root cause and scores 0. Claude asks you before running it. A facilitator can end a facilitated game with the key instead of a seat.</li>
+    <li><strong>Safety:</strong> Destructive: ends the game, cannot be undone</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>seat</code> (optional, default 1)</li>
+        <li><code>facilitator_key</code> (optional): end a facilitated game as its facilitator</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-get_game_status"><code>get_game_status</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Check a game's status</li>
+    <li><strong>What it does:</strong> Shows the alert, the state, the team timeline (who did what), severity, status page, new developments, and hints, attempts, mitigations and time left. Shows the dashboard in hosts that support MCP Apps.</li>
+    <li><strong>Safety:</strong> Read-only</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-get_postmortem"><code>get_postmortem</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Read the postmortem</li>
+    <li><strong>What it does:</strong> After the game ends: root cause, timeline, contributing factors, the ideal path, the team's checks and response, a debrief of where the time went, and the diagnosis and response scores.</li>
+    <li><strong>Safety:</strong> Read-only</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>format</code> (optional): text (default) or markdown, for pasting into a wiki or retro</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-get_facilitator_view"><code>get_facilitator_view</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Facilitator view</li>
+    <li><strong>What it does:</strong> For the person running a facilitated game: the root cause, the hints, each team check marked as key evidence, red herring or nothing useful, progress along the ideal path, and what a good response looks like.</li>
+    <li><strong>Safety:</strong> Read-only (needs the facilitator key)</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>facilitator_key</code>: from a facilitated <code>start_incident</code></li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-inject_event"><code>inject_event</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Inject an event</li>
+    <li><strong>What it does:</strong> Adds a curveball the team sees in its next check and in the game status. Ten per game.</li>
+    <li><strong>Safety:</strong> Write (needs the facilitator key)</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>game_code</code></li>
+        <li><code>facilitator_key</code></li>
+        <li><code>event</code>: second_page, stakeholder_asks_for_update, severity_upgrade, misleading_tip or teammate_pulled_away</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-start_series"><code>start_series</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Start a practice series</li>
+    <li><strong>What it does:</strong> Creates a practice series: a list of scenarios a class or team works through over days or weeks. Returns a series code.</li>
+    <li><strong>Safety:</strong> Write: creates a series</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>scenario_ids</code> (optional): up to 30 scenario ids; omit to use every scenario of a pack or difficulty, or all of them</li>
+        <li><code>pack</code>, <code>difficulty</code> (optional)</li>
+        <li><code>lifetime_days</code> (optional, 1 to 30, default 14): when the series is deleted</li>
+      </ul>
+    </li>
+  </ul>
+  <h3 id="tool-get_series_report"><code>get_series_report</code></h3>
+  <ul>
+    <li><strong>Title:</strong> Practice series report</li>
+    <li><strong>What it does:</strong> Shows games started and finished, and per scenario how many were solved, average diagnosis and response scores, checks over par, hints used and how often customer impact was mitigated. Anonymous: no names or game codes.</li>
+    <li><strong>Safety:</strong> Read-only</li>
+    <li><strong>Inputs:</strong>
+      <ul>
+        <li><code>series_code</code>: from <code>start_series</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2 id="examples">Example prompts</h2>
+  <ol class="steps">
+    <li>"Start a beginner incident about checkout."</li>
+    <li>"Start an intermediate networking incident."</li>
+    <li>"Check the logs of orders-api, then the disk of orders-db."</li>
+    <li>"Roll back payment-svc to stop the bleeding, and declare a sev1."</li>
+    <li>"My diagnosis: orders-db, disk full, based on steps 2 and 3."</li>
+    <li>"Start a facilitated team incident for 3 players that lasts 3 days."</li>
+    <li>"Show me the postmortem as markdown."</li>
+  </ol>
+
+  <h2 id="trouble">Troubleshooting</h2>
+  <table>
+    <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Unknown or expired game code</td><td>The game reached its end time and was deleted, or the code was mistyped. Start a new incident.</td></tr>
+      <tr><td>Unknown component</td><td>Use one of the component names listed in the message.</td></tr>
+      <tr><td>Seat N is not in this game</td><td>Use the seat number you were given when you started or joined. In a facilitated game, players join first.</td></tr>
+      <tr><td>Step N does not exist</td><td>Cite only step numbers from your team's checks. Run a check first if there are none.</td></tr>
+      <tr><td>This game is over</td><td>Read the postmortem or start a new incident.</td></tr>
+      <tr><td>The postmortem opens when the game ends</td><td>Solve it, use your attempts, or give up.</td></tr>
+      <tr><td>This game is full</td><td>Every seat is taken. Ask whoever started it for a new game with more players.</td></tr>
+      <tr><td>That facilitator key does not match</td><td>Only the person who started a facilitated game has the key.</td></tr>
+      <tr><td>Unknown or expired series code</td><td>The series reached its end time or the code was mistyped. Start a new series.</td></tr>
+      <tr><td>Too many new games from this network</td><td>Wait a minute. Networks other than Claude's own servers can start 10 games a minute (an IPv6 /64 counts as one network).</td></tr>
+      <tr><td>Claude does not use the tools</td><td>Check the connector is turned on for the chat, then ask again, for example "start an incident".</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="reviewers">For reviewers</h2>
+  <p>No account is needed. For repeatable output, use the beginner scenario with seed 42:</p>
+  <ol class="steps">
+    <li>"Start the incident checkout-errors-lunch-peak with seed 42."</li>
+    <li>"Check the logs of orders-api, then the disk of orders-db."</li>
+    <li>"My diagnosis: orders-db, disk full, citing those two steps."</li>
+  </ol>
+  <p>The game is solved with a diagnosis score of 1100 and the postmortem opens. To see the response score too, before diagnosing ask Claude to "add capacity to orders-db, declare a sev2, escalate to the database team and post a status update: identified, major impact"; the total is then 1350.</p>
+  <ul>
+    <li><code>investigate</code> is annotated as a write (not read-only, not destructive, idempotent) because it records a team step; it changes nothing outside the game.</li>
+    <li><code>give_up</code> is the only destructive tool.</li>
+    <li>Screenshots of the incident room, with the prompt for each: <a href="/screenshots/">/screenshots/</a>.</li>
+    <li>Contact <a href="mailto:support@karthikrenganathan.com">support@karthikrenganathan.com</a> with any questions.</li>
+  </ul>
+
+  <h2 id="data">Data</h2>
+  <p>No accounts and no personal data. Games are deleted at their end time (7 days at most) and practice series at theirs (30 days at most). Details are in the <a href="/privacy/">privacy policy</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/privacy/">Privacy policy</a></li>
+      <li><a href="https://github.com/njrkay/incident-escape-room">Source on GitHub</a></li>
+      <li><a href="mailto:support@karthikrenganathan.com">support@karthikrenganathan.com</a></li>
+    </ul>
+    <p>All systems, companies and outputs in the game are fictional.</p>
+  </div>
+</footer>
+</body>
+</html>

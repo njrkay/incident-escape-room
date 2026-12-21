@@ -1,0 +1,121 @@
+/* Incident Escape Room site. One accent (pager amber), cool paper, navy ink, Atkinson Hyperlegible:
+   a typeface designed to stay readable when the reader is tired, which is what being paged is like. */
+@font-face { font-family: "Atkinson Next"; src: url("/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Mono"; src: url("/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --paper: #f2f4f6;
+  --sheet: #ffffff;
+  --ink: #18212e;
+  --graphite: #556070;
+  --rule: #cdd4dc;
+  --amber: #f0a81a;
+  --amber-deep: #8a5a00;
+  --link: #1f4fb8;
+  --measure: 68ch;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: 1.75rem;
+  --step-3: 2.75rem;
+  /* Two families only: Atkinson Hyperlegible Next for text, Atkinson Hyperlegible Mono for system output. */
+  --font-text: "Atkinson Next", system-ui, sans-serif;
+  --font-mono: "Atkinson Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.wrap { max-width: 50rem; margin: 0 auto; padding: 0 2rem; }
+
+/* The pager strip: the one loud thing on every page. */
+.pager {
+  background: var(--amber);
+  color: var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+.pager .wrap { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding-top: 0.9rem; padding-bottom: 0.9rem; flex-wrap: wrap; }
+.pager p { margin: 0; flex: 1 1 26rem; font-weight: 700; font-size: var(--step-1); line-height: 1.3; }
+.pager .sev { display: inline-block; border: 2px solid var(--ink); border-radius: 3px; padding: 0 0.4em; margin-right: 0.5em; font-size: var(--step--1); vertical-align: 0.2em; }
+.pager button {
+  font: inherit; font-weight: 700; font-size: var(--step-0);
+  background: var(--ink); color: var(--paper); border: 0; border-radius: 3px;
+  padding: 0.55em 1.1em; cursor: pointer;
+}
+.pager button[aria-expanded="true"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+.site-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.4rem; padding-bottom: 1.4rem; }
+.site-nav .name { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; }
+.site-nav .name img { width: 28px; height: 28px; border-radius: 6px; flex: none; }
+.site-nav ul { list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; }
+
+main { padding-bottom: 4rem; }
+h1 { font-size: var(--step-3); line-height: 1.08; letter-spacing: -0.01em; margin: 2.5rem 0 1rem; max-width: 18ch; }
+h2 { font-size: var(--step-2); line-height: 1.2; margin: 3.5rem 0 0.75rem; }
+h3 { font-size: var(--step-1); margin: 2rem 0 0.5rem; }
+p, li { max-width: var(--measure); }
+.lede { font-size: var(--step-1); color: var(--graphite); line-height: 1.45; }
+.muted { color: var(--graphite); }
+
+/* A real tool output, set like a terminal printout on paper. */
+.printout {
+  font-family: var(--font-mono);
+  font-size: var(--step--1); line-height: 1.6;
+  background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--ink);
+  padding: 1rem 1.25rem; overflow-x: auto; white-space: pre; margin: 1.25rem 0;
+}
+.printout[hidden] { display: none; }
+code { font-family: var(--font-mono); font-size: 0.9em; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 0.05em 0.3em; }
+
+ol.steps { padding-left: 1.4rem; }
+ol.steps li { margin: 0.6rem 0; padding-left: 0.3rem; }
+ol.steps li::marker { font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; max-width: calc(var(--measure) + 10ch); margin: 1.25rem 0; font-size: var(--step-0); }
+th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+td code { white-space: nowrap; }
+
+.connect { display: flex; gap: 0.5rem; align-items: stretch; flex-wrap: wrap; margin: 1rem 0; }
+.connect input {
+  flex: 1 1 22rem; font-family: var(--font-mono); font-size: var(--step-0);
+  padding: 0.65rem 0.8rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--sheet); color: var(--ink);
+}
+.connect button {
+  font: inherit; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 3px;
+  background: var(--ink); color: var(--paper); cursor: pointer;
+}
+.listed { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1.25rem 0 0; }
+.cta {
+  display: inline-block; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 3px;
+  background: var(--ink); color: var(--paper); text-decoration: none;
+}
+.cta:hover { background: var(--sheet); color: var(--ink); }
+.status { min-height: 1.5em; font-size: var(--step--1); color: var(--graphite); }
+
+.formula { font-family: var(--font-mono); font-size: var(--step--1); background: var(--sheet); border: 1px solid var(--rule); padding: 0.8rem 1rem; display: inline-block; }
+
+footer { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; color: var(--graphite); font-size: var(--step--1); }
+footer ul { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  :root { --step-3: 2.1rem; --step-2: 1.45rem; --step-1: 1.15rem; }
+  .wrap { padding: 0 1.1rem; }
+  .site-nav ul { gap: 1rem; }
+  table { font-size: var(--step--1); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+tr.group th { text-align: left; padding-top: 1.1rem; font-size: var(--step--1); color: var(--graphite); border-bottom: 1px solid var(--rule); }

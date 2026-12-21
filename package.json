@@ -1,0 +1,38 @@
+{
+  "name": "incident-escape-room",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "predev": "node scripts/build-ui.mjs",
+    "dev": "wrangler dev",
+    "predeploy": "node scripts/build-ui.mjs",
+    "deploy": "wrangler deploy",
+    "pretest": "node scripts/build-ui.mjs",
+    "test": "vitest run",
+    "pretypecheck": "node scripts/build-ui.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json",
+    "types": "wrangler types",
+    "smoke": "node scripts/smoke.mjs",
+    "postinstall": "wrangler types && node scripts/build-ui.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^24.0.0",
+    "typescript": "7.1.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.176.0",
+    "esbuild": "0.28.2"
+  }
+}

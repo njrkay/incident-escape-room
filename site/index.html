@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Escape Room: practise on-call in Claude</title>
+<meta name="description" content="Incident-response practice for on-call engineers and SREs. Claude describes a simulated outage, you investigate logs, metrics and deploys, and the server checks your diagnosis.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="pager" role="region" aria-label="Example alert">
+  <div class="wrap">
+    <p><span class="sev">sev 2</span>Checkout error rate above 2% for 6 minutes. Customers can browse but cannot place orders.</p>
+    <button type="button" aria-expanded="false" aria-controls="first-look" id="ack">Acknowledge</button>
+  </div>
+</div>
+
+<nav class="wrap site-nav" aria-label="Site">
+  <a class="name" href="/"><img src="/icon-512.png" alt="" width="28" height="28">Incident Escape Room</a>
+  <ul>
+    <li><a href="/docs/">Docs</a></li>
+    <li><a href="/privacy/">Privacy</a></li>
+    <li><a href="https://github.com/njrkay/incident-escape-room">GitHub</a></li>
+  </ul>
+</nav>
+
+<main class="wrap">
+  <h1>Practise on-call before the real page</h1>
+  <p class="lede">Incident-response practice for on-call engineers, SREs and anyone learning to debug production systems, played in Claude. Claude reads you a simulated alert from an application, network, cloud or Kubernetes system; you investigate, respond and diagnose, and the server checks your work. The server holds the root cause until the game ends, so Claude cannot give it away.</p>
+  <p class="listed"><a class="cta" href="https://claude.ai/directory/incident-escape-room">Add it from the Claude directory</a> <span class="muted">Listed in Claude's connectors directory. No sign-in needed.</span></p>
+
+  <pre class="printout" id="first-look" hidden>SIMULATED · step 1 · Player 1 · checkout-web · logs
+12:20:07 checkout-web ERROR POST /api/orders -> orders-api 500 (attempt 1 of 4)
+12:20:13 checkout-web ERROR POST /api/orders -> orders-api 500 (attempt 2 of 4)
+12:23:22 checkout-web WARN  place-order failed for 312 sessions in the last 5 min
+12:25:29 checkout-web INFO  GET /cart 200 duration=44ms</pre>
+
+  <h2>Why rehearse an outage</h2>
+  <p>Most engineers learn incident response during a real outage, with customers waiting. Reliability teams rehearse instead: Google's SRE teams run "Wheel of Misfortune" role-plays, and many companies hold game days. Those sessions need a senior engineer to write a scenario and play the broken system. Here Claude plays the system and the server keeps the answer, so you can rehearse whenever you like, alone or as a team.</p>
+  <p>Each game trains the habits that shorten real outages:</p>
+  <ul>
+    <li>Start from the symptom and follow the failing request from service to service.</li>
+    <li>Read logs, metrics, deploy history and resource usage the way an on-call engineer does.</li>
+    <li>Tell the cause apart from its symptoms and from the noise around it.</li>
+    <li>Back a diagnosis with evidence before you act on it.</li>
+    <li>Stop customer impact first, then find the cause; set the severity, escalate and keep customers informed.</li>
+    <li>Learn from a blameless postmortem: timeline, contributing factors and what would have caught it sooner.</li>
+  </ul>
+
+  <h2>Who it is for</h2>
+  <ul>
+    <li>Engineers getting ready for their first on-call rotation</li>
+    <li>SRE, DevOps and platform teams who want a 20-minute drill or game day without preparing one, with a facilitator view for the lead</li>
+    <li>Teachers, bootcamps and onboarding programmes that teach troubleshooting</li>
+    <li>Candidates preparing for SRE and backend interviews</li>
+  </ul>
+  <p>It trains diagnosis and first response on small fictional systems. It does not replace practice on your own systems.</p>
+
+  <h2>How a game goes</h2>
+  <ol class="steps">
+    <li><strong>You get paged.</strong> Ask Claude to start an incident. You get the alert, the components of a small fictional system, and a game code.</li>
+    <li><strong>You investigate.</strong> Ask in plain words: "check the disk on orders-db", "show me recent deploys of payment-svc", "trace a slow request". Each new check costs one step.</li>
+    <li><strong>You respond.</strong> Stop the bleeding with a rollback, failover or load shed, but some actions make things worse. Set the severity, page the right team and update the status page.</li>
+    <li><strong>You diagnose.</strong> Name the component and the kind of fault, and cite the steps that prove it. You have three attempts.</li>
+    <li><strong>You read the postmortem.</strong> Root cause, timeline, contributing factors, the ideal investigation path, a debrief of where your time went, and your diagnosis and response scores.</li>
+  </ol>
+  <ul>
+    <li>Play alone or with up to five teammates, each in their own Claude chat, sharing one game code.</li>
+    <li>Run it as a facilitated drill: you hold a key that shows the answer and lets you throw in curveballs, while your team plays.</li>
+    <li>Set up a practice series for a class or team, with an anonymous progress report.</li>
+    <li>In Claude apps that support it, a live incident room shows the pager, a clickable system map, the commander checklist and the team timeline.</li>
+    <li>Games last from one hour to seven days.</li>
+  </ul>
+
+  <h2>21 incidents in four packs</h2>
+  <p>Every scenario is original, fictional and vendor-neutral, and about reliability: no security exploits, no real systems or cloud products. Two of them can have different root causes behind the same alert, so solving one once is not the end of it.</p>
+  <table>
+    <thead><tr><th scope="col">Incident</th><th scope="col">Level</th><th scope="col">Minutes</th></tr></thead>
+    <tbody>
+      <tr class="group"><th scope="rowgroup" colspan="3">Applications</th></tr>
+      <tr><td>Checkout errors at lunch peak (2 root causes)</td><td>Beginner</td><td>15</td></tr>
+      <tr><td>Payments failing after lunch</td><td>Beginner</td><td>15</td></tr>
+      <tr><td>Partner orders silently failing</td><td>Beginner</td><td>15</td></tr>
+      <tr><td>Slow, but the database looks fine (2 root causes)</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>Pods keep restarting overnight</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>Search slows to a crawl</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>Half the requests cannot find the service</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>The database melts down mid-afternoon</td><td>Advanced</td><td>25</td></tr>
+      <tr><td>Logins fail in one data centre</td><td>Advanced</td><td>25</td></tr>
+      <tr><td>Emails hours late, CPU looks fine</td><td>Advanced</td><td>25</td></tr>
+      <tr><td>Shipping quotes fail for bigger carts</td><td>Advanced</td><td>25</td></tr>
+      <tr><td>A small blip becomes a full outage</td><td>Capstone</td><td>30</td></tr>
+      <tr class="group"><th scope="rowgroup" colspan="3">Networking</th></tr>
+      <tr><td>Orders time out after a security review</td><td>Beginner</td><td>15</td></tr>
+      <tr><td>An office can&rsquo;t reach the data centre after maintenance</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>Big downloads hang in the branch offices</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>Outbound calls fail at peak</td><td>Advanced</td><td>25</td></tr>
+      <tr class="group"><th scope="rowgroup" colspan="3">Cloud infrastructure</th></tr>
+      <tr><td>A third of requests fail and recover at random</td><td>Beginner</td><td>15</td></tr>
+      <tr><td>Photo uploads fail after a clean-up</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>The sale starts and new servers never arrive</td><td>Advanced</td><td>25</td></tr>
+      <tr class="group"><th scope="rowgroup" colspan="3">Kubernetes</th></tr>
+      <tr><td>Pods vanish every afternoon</td><td>Intermediate</td><td>20</td></tr>
+      <tr><td>A rollout halves capacity and never finishes</td><td>Advanced</td><td>25</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Add it to Claude</h2>
+  <p>Incident Escape Room is listed in Claude's connectors directory. <a href="https://claude.ai/directory/incident-escape-room">Open its listing</a> and add it. No sign-in is needed.</p>
+  <p>Or, in any MCP client, or in Claude as a custom connector (Settings, then Connectors, then Add custom connector), use this address:</p>
+  <div class="connect">
+    <label class="visually-hidden" for="mcp-url">Connector address</label>
+    <input id="mcp-url" value="https://mcp-incident.karthikrenganathan.com/mcp" readonly>
+    <button type="button" id="copy">Copy address</button>
+  </div>
+  <p class="status" id="copy-status" role="status"></p>
+  <p>Then try: "Start a beginner incident about checkout." The <a href="/docs/">docs</a> cover every tool, the scoring, team games, facilitated drills and practice series.</p>
+
+  <h2>What it keeps</h2>
+  <ul>
+    <li>No accounts and no personal data.</li>
+    <li>A game keeps its scenario, your team's actions and your score, and is deleted when its time is up (7 days at most).</li>
+    <li>A practice series keeps only anonymous results per scenario, and is deleted when its time is up (30 days at most).</li>
+    <li>Nothing you type to Claude reaches the server beyond the choices each tool needs.</li>
+  </ul>
+  <p>Read the <a href="/privacy/">privacy policy</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/privacy/">Privacy policy</a></li>
+      <li><a href="https://github.com/njrkay/incident-escape-room">Source on GitHub</a></li>
+      <li><a href="mailto:support@karthikrenganathan.com">support@karthikrenganathan.com</a></li>
+    </ul>
+    <p>Made by Karthik Renganathan. All systems, companies and outputs in the game are fictional.</p>
+  </div>
+</footer>
+
+<script>
+  const ack = document.getElementById("ack");
+  const look = document.getElementById("first-look");
+  ack.addEventListener("click", () => {
+    const open = ack.getAttribute("aria-expanded") === "true";
+    ack.setAttribute("aria-expanded", String(!open));
+    ack.textContent = open ? "Acknowledge" : "Acknowledged";
+    look.hidden = open;
+  });
+  const copy = document.getElementById("copy");
+  const status = document.getElementById("copy-status");
+  copy.addEventListener("click", async () => {
+    const value = document.getElementById("mcp-url").value;
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = "Address copied.";
+    } catch {
+      document.getElementById("mcp-url").select();
+      status.textContent = "Select the address and copy it with your keyboard.";
+    }
+  });
+</script>
+</body>
+</html>

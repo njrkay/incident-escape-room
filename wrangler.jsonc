@@ -1,0 +1,52 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "incident-escape-room",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // One Durable Object per game and one per practice series. SQLite-backed storage, each deleted
+  // by an alarm at its end time.
+  "durable_objects": {
+    "bindings": [
+      { "name": "GAME_ROOM", "class_name": "GameRoom" },
+      { "name": "SERIES_ROOM", "class_name": "SeriesRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["SeriesRoom"] }
+  ],
+
+  // New games and series per minute. Claude's connector traffic comes from Anthropic's shared
+  // addresses, so those share one higher limit; any other network gets 10 a minute. The IP address
+  // is used in memory only and never stored.
+  "ratelimits": [
+    { "name": "START_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "START_LIMITER_SHARED", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
+  ],
+
+  // Aggregate counts only: scenario, outcome, steps, hints, scores. No game codes, no IPs.
+  "analytics_engine_datasets": [{ "binding": "ANALYTICS", "dataset": "incident_escape_room" }],
+
+  "vars": {
+    // Browser origins allowed to call /mcp. Requests without an Origin header (server-side MCP clients) are allowed.
+    "ALLOWED_ORIGINS": "https://claude.ai,https://claude.com"
+  },
+
+  // Website (docs, privacy policy) served from ./site. Paths without a file (/mcp, /health) reach the Worker.
+  "assets": { "directory": "./site" },
+
+  // Error messages only. Invocation logs are off, so request details and IP addresses are not logged.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+
+  // Production domains. Cloudflare creates the DNS records and certificates on deploy.
+  "routes": [
+    { "pattern": "mcp-incident.karthikrenganathan.com", "custom_domain": true },
+    { "pattern": "incident.karthikrenganathan.com", "custom_domain": true }
+  ],
+
+  // Serve only the custom domains: no workers.dev address and no preview links.
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Incident Escape Room</title>
+<meta name="description" content="What Incident Escape Room collects, how long it keeps it, and who to contact.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="pager" role="region" aria-label="Page title">
+  <div class="wrap"><p>Privacy policy</p></div>
+</div>
+<nav class="wrap site-nav" aria-label="Site">
+  <a class="name" href="/"><img src="/icon-512.png" alt="" width="28" height="28">Incident Escape Room</a>
+  <ul>
+    <li><a href="/docs/">Docs</a></li>
+    <li><a href="/privacy/" aria-current="page">Privacy</a></li>
+    <li><a href="https://github.com/njrkay/incident-escape-room">GitHub</a></li>
+  </ul>
+</nav>
+
+<main class="wrap">
+  <h1>Privacy policy</h1>
+  <p class="lede">Incident Escape Room has no accounts and collects no personal data. This page lists exactly what the service keeps.</p>
+  <p class="muted">Effective 20 December 2026. Incident Escape Room is an independent project run by Karthik Renganathan, an individual developer, not a company.</p>
+
+  <h2>What it collects</h2>
+  <p>When you or your AI assistant use the game, the server receives only the inputs each tool needs:</p>
+  <ul>
+    <li>The scenario, difficulty or topic chosen, and the game settings: seed, number of players, game length, whether it is facilitated, and a practice series code if you use one</li>
+    <li>The game code, seat number and, for facilitators, the facilitator key</li>
+    <li>Each investigation, as a component name and a check from a fixed list</li>
+    <li>Each response action, as a component name and a mitigation, a severity, a team or a status page state and impact, all from fixed lists</li>
+    <li>Each diagnosis, as a component name, a fault category from a fixed list, and step numbers</li>
+    <li>For a practice series: the list of scenarios and how many days it lasts</li>
+  </ul>
+  <p>Every input is a code, a number or a choice from a fixed list. There are no free-text fields.</p>
+  <p>It never asks for or receives:</p>
+  <ul>
+    <li>Your name, email address or account details</li>
+    <li>Your location</li>
+    <li>Your conversation with your assistant, its memory or your files</li>
+  </ul>
+
+  <h2>How it uses that data</h2>
+  <ul>
+    <li>To run your game: show outputs, record the team's actions, score the game and write the postmortem</li>
+    <li>For a game in a practice series: to add its anonymous result to the series report</li>
+    <li>Nothing else</li>
+  </ul>
+
+  <h2>Where it is stored and for how long</h2>
+  <ul>
+    <li><strong>Game state</strong> (scenario and version, seed, numbered seats, the team's actions, hints, attempts, scores, facilitator key, series code, end time): stored in a Cloudflare Durable Object for that game, and deleted at the game's end time, 24 hours by default and 7 days at most.</li>
+    <li><strong>Practice series</strong> (list of scenarios, number of games started, and for each finished game: scenario, outcome, scores, number of checks, hints, attempts and players, and whether impact was mitigated): stored in a Cloudflare Durable Object for that series, with no names and no game codes, and deleted at the series' end time, 14 days by default and 30 days at most.</li>
+    <li><strong>Aggregate counts</strong> (scenario and version, outcome, number of steps, hints, attempts, players, scores): kept in Cloudflare Analytics Engine for up to 90 days, with no game code and no IP address.</li>
+    <li><strong>Server error types</strong>: the kind of error only, kept in Cloudflare Workers Logs for up to 7 days, with no request contents.</li>
+    <li><strong>Your IP address</strong>: used in memory by Cloudflare's rate limiter, and never stored by the service. Requests from Claude's own servers share one limit; any other network may start at most 10 games or series a minute, where an IPv6 /64 counts as one network.</li>
+  </ul>
+
+  <h2>Who it is shared with</h2>
+  <ul>
+    <li>Nobody.</li>
+    <li>The service runs on Cloudflare, which processes requests as its hosting provider under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's own privacy policy</a>.</li>
+    <li>No data is sold, no ads are shown and no third-party trackers are used.</li>
+    <li>This website loads no outside fonts, scripts or analytics.</li>
+  </ul>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Anyone with a game code can see that game and act in it until it is deleted, so share codes only with your team. Anyone with a series code can see that series' anonymous report.</li>
+    <li>Keep a facilitator key to yourself: it shows the game's answer.</li>
+    <li>To remove a game or series before its end time, email its code to the contact address below and it will be deleted.</li>
+    <li>No personal data is held, so there is nothing else tied to you to access or delete.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <ul>
+    <li>The game is a training tool for software engineers and is not directed at children.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <ul>
+    <li>If this policy changes, this page and its effective date will be updated.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <ul>
+    <li>Karthik Renganathan: <a href="mailto:support@karthikrenganathan.com">support@karthikrenganathan.com</a></li>
+  </ul>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="https://github.com/njrkay/incident-escape-room">Source on GitHub</a></li>
+      <li><a href="mailto:support@karthikrenganathan.com">support@karthikrenganathan.com</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
