@@ -29,13 +29,13 @@
 <main class="wrap">
   <h1>Practise on-call before the real page</h1>
   <p class="lede">Incident-response practice for on-call engineers, SREs and anyone learning to debug production systems, played in your AI assistant. Your assistant reads you a simulated alert from an application, network, cloud or Kubernetes system; you investigate, respond and diagnose, and the server checks your work. The server holds the root cause until the game ends, so the assistant cannot give it away.</p>
-  <p>It is a standard remote MCP server with no sign-in, so it isn't tied to one assistant: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline and other MCP clients can connect to it. It is listed in Claude's directory, and the live incident room below works in Claude and ChatGPT.</p>
+  <p>It is a standard remote MCP server with no sign-in, so any assistant that speaks MCP over Streamable HTTP can play: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline, Claude Code or your own client. Apps that support MCP Apps, such as Claude and ChatGPT, also show the live incident room below; the rest play the same game in text.</p>
   <p class="listed"><a class="cta" href="https://claude.ai/directory/incident-escape-room">Add it from the Claude directory</a> <a href="#connect">Use another assistant</a></p>
 
   <div class="demo">
     <figure class="shot">
       <img src="/screenshots/incident-room.gif" alt="A two-player game in the incident room: the team checks checkout-web, orders-api and orders-db, declares a sev 2, pages the database team, adds capacity, posts a status update and solves the incident with 1350 points" width="600" height="961">
-      <figcaption>A real two-player game, seed 42, in the incident room: the live dashboard that opens in the chat in apps that support MCP Apps, such as Claude and ChatGPT. <a href="/screenshots/">More screenshots</a></figcaption>
+      <figcaption>A real two-player game, seed 42, in the incident room: the live dashboard that opens in the chat in any app that supports MCP Apps. <a href="/screenshots/">More screenshots</a></figcaption>
     </figure>
     <div class="transcript" role="group" aria-label="Example exchange">
       <p class="transcript-label">An example exchange, abridged</p>
@@ -95,7 +95,7 @@
     <li>Play alone or with up to five teammates, each in their own chat, sharing one game code. Teammates can even use different assistants.</li>
     <li>Run it as a facilitated drill: you hold a key that shows the answer and lets you throw in curveballs, while your team plays.</li>
     <li>Set up a practice series for a class or team, with an anonymous progress report.</li>
-    <li>In apps that support MCP Apps, such as Claude and ChatGPT, a live incident room shows the pager, a clickable system map, the commander checklist and the team timeline. Elsewhere the game plays in plain text.</li>
+    <li>In any app that supports MCP Apps (Claude and ChatGPT among them), a live incident room shows the pager, a clickable system map, the commander checklist and the team timeline. Elsewhere the game plays in plain text.</li>
     <li>Games last from one hour to seven days.</li>
   </ul>
 

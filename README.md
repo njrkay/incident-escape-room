@@ -1,6 +1,6 @@
 # <img src="site/icon-512.png" alt="Incident Escape Room logo" width="40" align="top"> Incident Escape Room
 
-A remote MCP server for incident-response practice, played in your AI assistant: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline or any other MCP client. Built for on-call engineers and SREs.
+A remote MCP server for incident-response practice, played in any AI assistant that speaks MCP over Streamable HTTP: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline, Claude Code or your own client. Built for on-call engineers and SREs.
 
 **Listed in Claude's connectors directory:** [add Incident Escape Room to Claude](https://claude.ai/directory/incident-escape-room).
 
@@ -51,7 +51,7 @@ It trains diagnosis and first response on small fictional systems. It does not r
 - Up to 6 players, each in their own chat, sharing one game code (teammates can use different assistants)
 - Facilitated drills: the facilitator holds a key that shows the answer and lets them inject events
 - Practice series: a set of scenarios for a class or team, with an anonymous report
-- An in-chat dashboard (MCP App) in apps that support MCP Apps, such as Claude and ChatGPT; other clients play in plain text
+- An in-chat dashboard (MCP App) in any app that supports MCP Apps, Claude and ChatGPT among them; other clients play the same game in text
 - Games last 1 hour to 7 days (24 hours by default), series 1 to 30 days, then they are deleted
 
 ## Scenarios
