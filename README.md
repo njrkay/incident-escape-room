@@ -12,6 +12,8 @@ Your assistant reads you a pager alert from a small fictional system: an applica
 - Privacy policy: https://incident.karthikrenganathan.com/privacy/
 - Connector address: `https://mcp-incident.karthikrenganathan.com/mcp`
 
+![A two-player game in the incident room, from the first page to the solved incident](site/screenshots/incident-room.gif)
+
 ## Why
 
 - Most engineers learn incident response during a real outage, with customers waiting.
@@ -49,7 +51,7 @@ It trains diagnosis and first response on small fictional systems. It does not r
 - Up to 6 players, each in their own chat, sharing one game code (teammates can use different assistants)
 - Facilitated drills: the facilitator holds a key that shows the answer and lets them inject events
 - Practice series: a set of scenarios for a class or team, with an anonymous report
-- An in-chat dashboard (MCP App) in apps that support MCP Apps, such as Claude; other clients play in plain text
+- An in-chat dashboard (MCP App) in apps that support MCP Apps, such as Claude and ChatGPT; other clients play in plain text
 - Games last 1 hour to 7 days (24 hours by default), series 1 to 30 days, then they are deleted
 
 ## Scenarios

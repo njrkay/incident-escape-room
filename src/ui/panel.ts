@@ -473,7 +473,7 @@ function players(s: Status): void {
       const joined = seat <= s.seats;
       const chip = el("span", undefined, joined ? "player" : "player empty");
       chip.style.setProperty("--seat", seatColour(seat));
-      chip.append(el("span", `P${seat}`, "player-dot"), el("span", joined ? `${counts.get(seat) ?? 0} actions` : "open seat", "player-label"));
+      chip.append(el("span", `P${seat}`, "player-dot"), el("span", joined ? `${counts.get(seat) ?? 0} ${(counts.get(seat) ?? 0) === 1 ? "action" : "actions"}` : "open seat", "player-label"));
       return chip;
     }),
   );
