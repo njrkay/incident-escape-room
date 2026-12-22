@@ -51,7 +51,7 @@ It trains diagnosis and first response on small fictional systems. It does not r
 - Up to 6 players, each in their own chat, sharing one game code (teammates can use different assistants)
 - Facilitated drills: the facilitator holds a key that shows the answer and lets them inject events
 - Practice series: a set of scenarios for a class or team, with an anonymous report
-- An in-chat dashboard (MCP App) in any app that supports MCP Apps, Claude and ChatGPT among them; other clients play the same game in text
+- An in-chat dashboard (MCP App) in any app that supports MCP Apps; other clients play the same game in text
 - Games last 1 hour to 7 days (24 hours by default), series 1 to 30 days, then they are deleted
 
 ## Scenarios

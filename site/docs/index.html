@@ -53,8 +53,7 @@
     <li>Open the <a href="https://claude.ai/directory/incident-escape-room">Incident Escape Room listing in Claude's connectors directory</a> and add it.</li>
     <li>Or add it by address: open Settings, then Connectors, choose Add custom connector and paste the address.</li>
   </ol>
-  <p>Claude shows the <a href="#dashboard">incident room dashboard</a> in the chat.</p>
-
+  
   <h3 id="connect-claude-code">Claude Code</h3>
   <pre class="printout">claude mcp add --transport http incident-escape-room \
   https://mcp-incident.karthikrenganathan.com/mcp</pre>
@@ -102,7 +101,7 @@
 }</pre>
 
   <h3 id="connect-chatgpt">ChatGPT</h3>
-  <p>Custom MCP servers need developer mode on ChatGPT on the web, which depends on your plan and workspace settings. Add a custom MCP server (an app) with the address and no authentication, then turn it on in the chat. ChatGPT shows the incident room too.</p>
+  <p>Custom MCP servers need developer mode on ChatGPT on the web, which depends on your plan and workspace settings. Add a custom MCP server (an app) with the address and no authentication, then turn it on in the chat.</p>
 
   <h3 id="connect-other">Other clients</h3>
   <p>Any client that connects to remote MCP servers over Streamable HTTP can play. Clients that support MCP Apps also show the incident room; the others play the same game in plain text.</p>
@@ -190,7 +189,7 @@
   </ul>
 
   <h2 id="dashboard">Dashboard</h2>
-  <p>In any app that supports MCP Apps (interactive views in the chat), Claude and ChatGPT among them, <code>start_incident</code>, <code>join_incident</code> and <code>get_game_status</code> also open the incident room, a live dashboard:</p>
+  <p>In any app that supports MCP Apps (interactive views in the chat), <code>start_incident</code>, <code>join_incident</code> and <code>get_game_status</code> also open the incident room, a live dashboard:</p>
   <ul>
     <li>The pager: severity, alert, when it fired and whether customers are still affected</li>
     <li>Vital signs: checks against par, hints, attempts and mitigations left, time left, and each player's colour</li>
