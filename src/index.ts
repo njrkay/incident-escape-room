@@ -1,8 +1,8 @@
 /**
- * Worker entry point for Incident Escape Room, an on-call / SRE training game played in Claude.
+ * Worker entry point for Incident Escape Room, an on-call / SRE training game played in any MCP client, such as Claude.
  *
  * Routes:
- *   /mcp     the remote MCP server (Streamable HTTP) that Claude connects to
+ *   /mcp     the remote MCP server (Streamable HTTP) that MCP clients connect to
  *   /health  a small JSON liveness check
  *   other    the static website in ./site (home, docs, privacy policy), via Workers assets
  *

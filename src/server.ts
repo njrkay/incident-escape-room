@@ -1,7 +1,7 @@
 /**
  * The MCP server: tool definitions for the Incident Escape Room.
  *
- * This file is the boundary between Claude and the game. It validates inputs, forwards each call
+ * This file is the boundary between the MCP client (Claude or any other) and the game. It validates inputs, forwards each call
  * to the game's GameRoom (or a series' SeriesRoom) Durable Object, and formats replies as short,
  * token-frugal text. Every output is labelled SIMULATED, and nothing here can return a scenario's
  * root cause before the game has ended, except to the facilitator who holds the facilitator key.
@@ -27,7 +27,7 @@ import type { SeriesResultOf } from "./series-room";
 /** Name and version reported to MCP clients during initialisation. */
 export const SERVER_INFO = { name: "incident-escape-room", title: "Incident Escape Room", version: "1.0.0" };
 
-// Server-level instructions shown to Claude. They describe the server only; they never steer Claude's behaviour.
+// Server-level instructions shown to the model. They describe the server only; they never steer its behaviour.
 const INSTRUCTIONS =
   "Simulated incident-response training game for on-call engineers and SREs. Every tool output describes a fictional system; nothing here touches real infrastructure. " +
   "The server keeps each incident's root cause hidden until the game ends, so outputs never state the answer. Facilitator tools need the facilitator key from a facilitated start_incident.";
@@ -38,7 +38,7 @@ export const DASHBOARD_URI = "ui://incident-escape-room/dashboard.html";
 type Text = { type: "text"; text: string };
 type ToolReply = { content: Text[]; structuredContent?: Record<string, unknown>; isError?: boolean };
 
-/** A successful tool result: plain text for Claude, plus structured data for clients and the dashboard. */
+/** A successful tool result: plain text for the model, plus structured data for clients and the dashboard. */
 const reply = (text: string, structured?: Record<string, unknown>): ToolReply => ({
   content: [{ type: "text", text }],
   ...(structured ? { structuredContent: structured } : {}),
@@ -93,7 +93,7 @@ const timeLeft = (min: number) => `${Math.floor(min / 60)} h ${min % 60} min`;
  * Every tool carries a title and safety annotations. Read-only tools (list_scenarios,
  * get_game_status, get_postmortem, get_facilitator_view, get_series_report) change nothing. Tools
  * that change a game are marked as writes; give_up, the only one that ends a game irreversibly, is
- * marked destructive so Claude always asks first. Inputs are validated by zod schemas built from
+ * marked destructive so clients such as Claude ask first. Inputs are validated by zod schemas built from
  * fixed enums, so no free text from the conversation reaches the server.
  */
 export function createServer({ env, clientIp }: ServerDeps): McpServer {
@@ -209,7 +209,7 @@ export function createServer({ env, clientIp }: ServerDeps): McpServer {
     },
   );
 
-  // Team play: a teammate in their own Claude chat takes the next anonymous seat.
+  // Team play: a teammate in their own chat takes the next anonymous seat.
   registerAppTool(
     server,
     "join_incident",
@@ -385,7 +385,7 @@ export function createServer({ env, clientIp }: ServerDeps): McpServer {
     },
   );
 
-  // Checked on the server against the hidden answer. Claude never sees the answer before the game ends.
+  // Checked on the server against the hidden answer. The model never sees the answer before the game ends.
   server.registerTool(
     "submit_diagnosis",
     {

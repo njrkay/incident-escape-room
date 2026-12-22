@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Incident Escape Room: practise on-call in Claude</title>
-<meta name="description" content="Incident-response practice for on-call engineers and SREs. Claude describes a simulated outage, you investigate logs, metrics and deploys, and the server checks your diagnosis.">
+<title>Incident Escape Room: practise on-call with your AI assistant</title>
+<meta name="description" content="Incident-response practice for on-call engineers and SREs, played in any AI assistant that connects to MCP servers, such as Claude. Your assistant describes a simulated outage, you investigate logs, metrics and deploys, and the server checks your diagnosis.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-512.png">
 <link rel="stylesheet" href="/styles.css">
@@ -28,8 +28,33 @@
 
 <main class="wrap">
   <h1>Practise on-call before the real page</h1>
-  <p class="lede">Incident-response practice for on-call engineers, SREs and anyone learning to debug production systems, played in Claude. Claude reads you a simulated alert from an application, network, cloud or Kubernetes system; you investigate, respond and diagnose, and the server checks your work. The server holds the root cause until the game ends, so Claude cannot give it away.</p>
-  <p class="listed"><a class="cta" href="https://claude.ai/directory/incident-escape-room">Add it from the Claude directory</a> <span class="muted">Listed in Claude's connectors directory. No sign-in needed.</span></p>
+  <p class="lede">Incident-response practice for on-call engineers, SREs and anyone learning to debug production systems, played in your AI assistant. Your assistant reads you a simulated alert from an application, network, cloud or Kubernetes system; you investigate, respond and diagnose, and the server checks your work. The server holds the root cause until the game ends, so the assistant cannot give it away.</p>
+  <p>It is a standard remote MCP server with no sign-in, so any assistant that speaks MCP over Streamable HTTP can play: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline, Claude Code or your own client. Apps that support MCP Apps also show the live incident room below; the rest play the same game in text.</p>
+  <p class="listed"><a class="cta" href="https://claude.ai/directory/incident-escape-room">Add it from the Claude directory</a> <a href="#connect">Use another assistant</a></p>
+
+  <div class="demo">
+    <figure class="shot">
+      <img src="/screenshots/incident-room.gif" alt="A two-player game in the incident room: the team checks checkout-web, orders-api and orders-db, declares a sev 2, pages the database team, adds capacity, posts a status update and solves the incident with 1350 points" width="600" height="961">
+      <figcaption>A real two-player game, seed 42, in the incident room: the live dashboard that opens in the chat in any app that supports MCP Apps. <a href="/screenshots/">More screenshots</a></figcaption>
+    </figure>
+    <div class="transcript" role="group" aria-label="Example exchange">
+      <p class="transcript-label">An example exchange, abridged</p>
+      <p class="you"><span>You</span>Start a beginner incident about checkout.</p>
+      <div class="ai"><span>Assistant</span>
+        <p><strong>Paged, sev 2:</strong> checkout error rate above 2% for 6 minutes. Customers see "Something went wrong" when placing an order; browsing still works.</p>
+        <p>You can investigate <code>edge-lb</code>, <code>checkout-web</code>, <code>orders-api</code>, <code>orders-db</code> and <code>session-cache</code>. Par is 5 checks. Where do you want to look first?</p>
+      </div>
+      <p class="you"><span>You</span>Check the logs on checkout-web.</p>
+      <div class="ai"><span>Assistant</span>
+<pre class="printout">SIMULATED · step 1 · Player 1 · checkout-web · logs
+12:05:04 checkout-web ERROR POST /api/orders -> orders-api 500 (attempt 1 of 3)
+12:05:10 checkout-web ERROR POST /api/orders -> orders-api 500 (attempt 2 of 3)
+12:08:18 checkout-web WARN  place-order failed for 312 sessions in the last 5 min
+12:10:31 checkout-web INFO  GET /cart 200 duration=44ms</pre>
+        <p>Browsing is healthy, but every failed order is a 500 from <code>orders-api</code>. That looks like the next place to check.</p>
+      </div>
+    </div>
+  </div>
 
   <pre class="printout" id="first-look" hidden>SIMULATED · step 1 · Player 1 · checkout-web · logs
 12:20:07 checkout-web ERROR POST /api/orders -> orders-api 500 (attempt 1 of 4)
@@ -38,7 +63,7 @@
 12:25:29 checkout-web INFO  GET /cart 200 duration=44ms</pre>
 
   <h2>Why rehearse an outage</h2>
-  <p>Most engineers learn incident response during a real outage, with customers waiting. Reliability teams rehearse instead: Google's SRE teams run "Wheel of Misfortune" role-plays, and many companies hold game days. Those sessions need a senior engineer to write a scenario and play the broken system. Here Claude plays the system and the server keeps the answer, so you can rehearse whenever you like, alone or as a team.</p>
+  <p>Most engineers learn incident response during a real outage, with customers waiting. Reliability teams rehearse instead: Google's SRE teams run "Wheel of Misfortune" role-plays, and many companies hold game days. Those sessions need a senior engineer to write a scenario and play the broken system. Here your assistant plays the system and the server keeps the answer, so you can rehearse whenever you like, alone or as a team.</p>
   <p>Each game trains the habits that shorten real outages:</p>
   <ul>
     <li>Start from the symptom and follow the failing request from service to service.</li>
@@ -60,17 +85,17 @@
 
   <h2>How a game goes</h2>
   <ol class="steps">
-    <li><strong>You get paged.</strong> Ask Claude to start an incident. You get the alert, the components of a small fictional system, and a game code.</li>
+    <li><strong>You get paged.</strong> Ask your assistant to start an incident. You get the alert, the components of a small fictional system, and a game code.</li>
     <li><strong>You investigate.</strong> Ask in plain words: "check the disk on orders-db", "show me recent deploys of payment-svc", "trace a slow request". Each new check costs one step.</li>
     <li><strong>You respond.</strong> Stop the bleeding with a rollback, failover or load shed, but some actions make things worse. Set the severity, page the right team and update the status page.</li>
     <li><strong>You diagnose.</strong> Name the component and the kind of fault, and cite the steps that prove it. You have three attempts.</li>
     <li><strong>You read the postmortem.</strong> Root cause, timeline, contributing factors, the ideal investigation path, a debrief of where your time went, and your diagnosis and response scores.</li>
   </ol>
   <ul>
-    <li>Play alone or with up to five teammates, each in their own Claude chat, sharing one game code.</li>
+    <li>Play alone or with up to five teammates, each in their own chat, sharing one game code. Teammates can even use different assistants.</li>
     <li>Run it as a facilitated drill: you hold a key that shows the answer and lets you throw in curveballs, while your team plays.</li>
     <li>Set up a practice series for a class or team, with an anonymous progress report.</li>
-    <li>In Claude apps that support it, a live incident room shows the pager, a clickable system map, the commander checklist and the team timeline.</li>
+    <li>In any app that supports MCP Apps, a live incident room shows the pager, a clickable system map, the commander checklist and the team timeline. Elsewhere the game plays in plain text.</li>
     <li>Games last from one hour to seven days.</li>
   </ul>
 
@@ -107,15 +132,19 @@
     </tbody>
   </table>
 
-  <h2>Add it to Claude</h2>
-  <p>Incident Escape Room is listed in Claude's connectors directory. <a href="https://claude.ai/directory/incident-escape-room">Open its listing</a> and add it. No sign-in is needed.</p>
-  <p>Or, in any MCP client, or in Claude as a custom connector (Settings, then Connectors, then Add custom connector), use this address:</p>
+  <h2 id="connect">Connect your assistant</h2>
+  <p>Every assistant uses the same address. There is no sign-in and no API key.</p>
   <div class="connect">
     <label class="visually-hidden" for="mcp-url">Connector address</label>
     <input id="mcp-url" value="https://mcp-incident.karthikrenganathan.com/mcp" readonly>
     <button type="button" id="copy">Copy address</button>
   </div>
   <p class="status" id="copy-status" role="status"></p>
+  <ul>
+    <li><strong>Claude:</strong> <a href="https://claude.ai/directory/incident-escape-room">add it from the connectors directory</a>, or add the address as a custom connector (Settings, then Connectors, then Add custom connector).</li>
+    <li><strong>Claude Code:</strong> <code>claude mcp add --transport http incident-escape-room https://mcp-incident.karthikrenganathan.com/mcp</code></li>
+    <li><strong>Cursor, VS Code, Windsurf, Cline, ChatGPT and other MCP clients:</strong> add a remote MCP server (Streamable HTTP) with the address above. The <a href="/docs/#connect">docs</a> show the settings for each.</li>
+  </ul>
   <p>Then try: "Start a beginner incident about checkout." The <a href="/docs/">docs</a> cover every tool, the scoring, team games, facilitated drills and practice series.</p>
 
   <h2>What it keeps</h2>
@@ -123,7 +152,7 @@
     <li>No accounts and no personal data.</li>
     <li>A game keeps its scenario, your team's actions and your score, and is deleted when its time is up (7 days at most).</li>
     <li>A practice series keeps only anonymous results per scenario, and is deleted when its time is up (30 days at most).</li>
-    <li>Nothing you type to Claude reaches the server beyond the choices each tool needs.</li>
+    <li>Nothing you type to your assistant reaches the server beyond the choices each tool needs.</li>
   </ul>
   <p>Read the <a href="/privacy/">privacy policy</a>.</p>
 </main>

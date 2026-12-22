@@ -1,5 +1,5 @@
 /**
- * The incident room: an MCP App that Claude shows inside the conversation for start_incident,
+ * The incident room: an MCP App that the host (Claude or another MCP Apps client) shows inside the conversation for start_incident,
  * join_incident and get_game_status.
  *
  * What it shows, all from the same public game status the tools return as text (never the answer
@@ -9,10 +9,10 @@
  * - the incident commander's checklist: mitigate, declare severity, escalate, update the status
  *   page, find the root cause;
  * - a map of the system, shaded by where the team has looked; select a component to see what was
- *   checked there and to ask Claude to run a check or a mitigation on it;
+ *   checked there and to ask the assistant to run a check or a mitigation on it;
  * - new developments from a facilitator, and the team timeline with each player's colour.
  *
- * Buttons that "ask Claude" post an ordinary chat message on the user's behalf, so Claude stays in
+ * Buttons that "ask the assistant" post an ordinary chat message on the user's behalf, so the assistant stays in
  * the loop and every action still goes through the tools. Built into one inline script by
  * scripts/build-ui.mjs; no network requests at run time.
  */
@@ -116,15 +116,15 @@ function isStatus(x: unknown): x is Status {
   return !!x && typeof x === "object" && "alert" in x && "components" in x && "links" in x;
 }
 
-/** Post a chat message to Claude on the user's behalf, if the host allows it. */
+/** Post a chat message to the assistant on the user's behalf, if the host allows it. */
 async function ask(text: string, button?: HTMLButtonElement): Promise<void> {
   if (!canMessage) return;
   if (button) button.disabled = true;
   try {
     await host.sendMessage(text);
-    toast(`Asked Claude: "${text}"`);
+    toast(`Asked in the chat: "${text}"`);
   } catch {
-    toast("Could not send that to Claude. Type it in the chat instead.");
+    toast("Could not send that to the chat. Type it in the chat instead.");
   } finally {
     if (button) button.disabled = false;
   }
@@ -144,8 +144,8 @@ function askButton(label: string, prompt: string, cls = "chip-btn"): HTMLButtonE
   b.title = facilitatorView
     ? "You are facilitating: players take actions from their own chats."
     : canMessage
-      ? `Ask Claude: ${prompt}`
-      : "This Claude app cannot take requests from the dashboard. Type it in the chat.";
+      ? `Ask in the chat: ${prompt}`
+      : "This app cannot take requests from the dashboard. Type it in the chat.";
   b.addEventListener("click", () => ask(prompt, b));
   return b;
 }
@@ -362,14 +362,14 @@ function drawDetail(s: Status): void {
   const type = c.type as ComponentType;
   const checks = (ACTIONS_BY_TYPE[type] ?? []).filter((a) => !doneActions.has(a));
   if (checks.length) {
-    box.appendChild(el("div", "Ask Claude to check", "detail-label"));
+    box.appendChild(el("div", "Ask the assistant to check", "detail-label"));
     const row = el("div", undefined, "chip-row");
     for (const a of checks) row.appendChild(askButton(a.replace("_", " "), `Check the ${a.replace("_", " ")} of ${c.id}.`));
     box.appendChild(row);
   }
   const mitigations = s.mitigationsLeft > 0 ? (MITIGATIONS_BY_TYPE[type] ?? []) : [];
   if (mitigations.length) {
-    box.appendChild(el("div", "Ask Claude to mitigate", "detail-label"));
+    box.appendChild(el("div", "Ask the assistant to mitigate", "detail-label"));
     const row = el("div", undefined, "chip-row");
     for (const m of mitigations) row.appendChild(askButton(m.replace("_", " "), `Mitigate: ${m.replace("_", " ")} on ${c.id}.`, "chip-btn chip-act"));
     box.appendChild(row);
@@ -441,7 +441,7 @@ function checklist(s: Status): void {
 function timelineView(s: Status): void {
   const tl = $("timeline");
   if (!s.timeline.length) {
-    tl.replaceChildren(el("li", "Nothing yet. Pick a component on the map, or ask Claude to check something.", "muted empty-row"));
+    tl.replaceChildren(el("li", "Nothing yet. Pick a component on the map, or ask the assistant to check something.", "muted empty-row"));
     return;
   }
   const last = s.timeline[s.timeline.length - 1]!.turn;
@@ -473,7 +473,7 @@ function players(s: Status): void {
       const joined = seat <= s.seats;
       const chip = el("span", undefined, joined ? "player" : "player empty");
       chip.style.setProperty("--seat", seatColour(seat));
-      chip.append(el("span", `P${seat}`, "player-dot"), el("span", joined ? `${counts.get(seat) ?? 0} actions` : "open seat", "player-label"));
+      chip.append(el("span", `P${seat}`, "player-dot"), el("span", joined ? `${counts.get(seat) ?? 0} ${(counts.get(seat) ?? 0) === 1 ? "action" : "actions"}` : "open seat", "player-label"));
       return chip;
     }),
   );
@@ -537,7 +537,7 @@ async function refresh(): Promise<void> {
   try {
     fromResult(await host.callTool("get_game_status", { game_code: gameCode }));
   } catch {
-    toast("Could not refresh. Ask Claude for the game status instead.");
+    toast("Could not refresh. Ask the assistant for the game status instead.");
   } finally {
     btn.textContent = "Refresh";
     btn.disabled = false;
@@ -562,7 +562,7 @@ $("fullscreen").addEventListener("click", async () => {
     const mode = host.hostContext.displayMode === "fullscreen" ? "inline" : "fullscreen";
     await host.requestDisplayMode(mode);
   } catch {
-    toast("This Claude app cannot change the dashboard's size.");
+    toast("This app cannot change the dashboard's size.");
   }
 });
 await host.connect("Incident room", "1.0.0");
