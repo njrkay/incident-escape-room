@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs: Incident Escape Room</title>
-<meta name="description" content="How to connect Incident Escape Room to Claude, its tools, rules, scoring, team games and troubleshooting.">
+<meta name="description" content="How to connect Incident Escape Room to Claude or any other MCP client, its tools, rules, scoring, team games and troubleshooting.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-512.png">
 <link rel="stylesheet" href="/styles.css">
@@ -24,7 +24,7 @@
 
 <main class="wrap">
   <h1>How to play</h1>
-  <p class="lede">Incident Escape Room is incident-response practice for on-call engineers and SREs, served as a remote MCP server. Claude calls its tools; you talk to Claude in plain words.</p>
+  <p class="lede">Incident Escape Room is incident-response practice for on-call engineers and SREs, served as a remote MCP server. Your AI assistant calls its tools; you talk to the assistant in plain words. The examples below use Claude, but any MCP client works the same way.</p>
 
   <nav aria-label="On this page">
     <ul>
@@ -46,15 +46,70 @@
   </nav>
 
   <h2 id="connect">Connect</h2>
+  <p>Every client uses the same address, <code>https://mcp-incident.karthikrenganathan.com/mcp</code>, over Streamable HTTP. There is no sign-in and no API key: leave authentication empty. Once it is connected, ask your assistant to start an incident.</p>
+
+  <h3 id="connect-claude">Claude</h3>
   <ol class="steps">
-    <li>Open the <a href="https://claude.ai/directory/incident-escape-room">Incident Escape Room listing in Claude's connectors directory</a> and add it. There is no sign-in.</li>
-    <li>In a new chat, ask Claude to start an incident.</li>
+    <li>Open the <a href="https://claude.ai/directory/incident-escape-room">Incident Escape Room listing in Claude's connectors directory</a> and add it.</li>
+    <li>Or add it by address: open Settings, then Connectors, choose Add custom connector and paste the address.</li>
   </ol>
-  <p>To add it by address instead, open Settings, then Connectors, choose Add custom connector and paste <code>https://mcp-incident.karthikrenganathan.com/mcp</code>, with authentication left empty. Any MCP client that supports Streamable HTTP can use the same address.</p>
+  <p>Claude shows the <a href="#dashboard">incident room dashboard</a> in the chat.</p>
+
+  <h3 id="connect-claude-code">Claude Code</h3>
+  <pre class="printout">claude mcp add --transport http incident-escape-room \
+  https://mcp-incident.karthikrenganathan.com/mcp</pre>
+
+  <h3 id="connect-cursor">Cursor</h3>
+  <p>Add it to <code>~/.cursor/mcp.json</code>, or <code>.cursor/mcp.json</code> in a project:</p>
+  <pre class="printout">{
+  "mcpServers": {
+    "incident-escape-room": {
+      "url": "https://mcp-incident.karthikrenganathan.com/mcp"
+    }
+  }
+}</pre>
+
+  <h3 id="connect-vscode">VS Code</h3>
+  <p>Add it to <code>.vscode/mcp.json</code>, or run <strong>MCP: Add Server</strong> and choose HTTP. Note the <code>servers</code> key and the <code>"type": "http"</code>:</p>
+  <pre class="printout">{
+  "servers": {
+    "incident-escape-room": {
+      "type": "http",
+      "url": "https://mcp-incident.karthikrenganathan.com/mcp"
+    }
+  }
+}</pre>
+
+  <h3 id="connect-windsurf">Windsurf</h3>
+  <p>Add it to <code>~/.codeium/windsurf/mcp_config.json</code>, then refresh the MCP list. Windsurf uses <code>serverUrl</code>:</p>
+  <pre class="printout">{
+  "mcpServers": {
+    "incident-escape-room": {
+      "serverUrl": "https://mcp-incident.karthikrenganathan.com/mcp"
+    }
+  }
+}</pre>
+
+  <h3 id="connect-cline">Cline</h3>
+  <p>Open MCP Servers, then Remote Servers, paste the address and choose Streamable HTTP. In the settings file, the type is <code>streamableHttp</code>:</p>
+  <pre class="printout">{
+  "mcpServers": {
+    "incident-escape-room": {
+      "type": "streamableHttp",
+      "url": "https://mcp-incident.karthikrenganathan.com/mcp"
+    }
+  }
+}</pre>
+
+  <h3 id="connect-chatgpt">ChatGPT</h3>
+  <p>Custom MCP servers need developer mode on ChatGPT on the web, which depends on your plan and workspace settings. Add a custom MCP server (an app) with the address and no authentication, then turn it on in the chat.</p>
+
+  <h3 id="connect-other">Other clients</h3>
+  <p>Any client that connects to remote MCP servers over Streamable HTTP can play. Clients that support MCP Apps also show the incident room; the others play the same game in plain text.</p>
 
   <h2 id="play">Play a game</h2>
   <ol class="steps">
-    <li><strong>Start.</strong> Claude calls <code>start_incident</code> and shows the alert, the components and your game code.</li>
+    <li><strong>Start.</strong> Your assistant calls <code>start_incident</code> and shows the alert, the components and your game code.</li>
     <li><strong>Investigate.</strong> Each check is one action on one component: logs, metrics, config, recent_deploys, processes, disk, network, dependencies, events, traces (where a request spends its time), metrics_yesterday (the same metrics at the same time yesterday), and for network devices routes, firewall_rules and packet_capture. Outputs are simulated, at most 40 lines, and start with SIMULATED.</li>
     <li><strong>Respond.</strong> Stop the customer impact, set the severity, page the right team and update the status page (see below).</li>
     <li><strong>Diagnose.</strong> Name the component and one of 23 fault categories, and cite the step numbers that show it.</li>
@@ -106,8 +161,8 @@
   <h2 id="teams">Team games</h2>
   <ul>
     <li>Start with more than one player ("start a team incident for 3 players") and share the game code.</li>
-    <li>Each teammate asks their own Claude to join with that code and gets the next seat number. No names are asked for.</li>
-    <li>Use your seat number in your calls, so the timeline shows who did what. Claude is told which seat to use when you join.</li>
+    <li>Each teammate asks their own assistant to join with that code and gets the next seat number. No names are asked for.</li>
+    <li>Use your seat number in your calls, so the timeline shows who did what. The assistant is told which seat to use when you join. Teammates can use different assistants in the same game.</li>
     <li>The team shares checks, hints, attempts and mitigations. <code>get_game_status</code> shows the whole timeline.</li>
     <li>Seats are labels, not accounts: anyone with the game code can act for any seat. Share codes only with your team.</li>
   </ul>
@@ -115,38 +170,38 @@
   <h2 id="facilitator">Facilitated drills</h2>
   <p>For team leads, game days and classes, in the style of a "Wheel of Misfortune" session:</p>
   <ol class="steps">
-    <li>Ask Claude to "start a facilitated team incident for 4 players". You get a game code and a separate facilitator key, and you do not take a seat.</li>
-    <li>Share only the game code. Players join from their own Claude chats.</li>
+    <li>Ask your assistant to "start a facilitated team incident for 4 players". You get a game code and a separate facilitator key, and you do not take a seat.</li>
+    <li>Share only the game code. Players join from their own chats.</li>
     <li>Use <code>get_facilitator_view</code> to see the answer, each check marked as key evidence, red herring or nothing useful, and progress along the ideal path.</li>
     <li>Use <code>inject_event</code> to add a curveball: a second page, a stakeholder asking for an update, a severity upgrade, a misleading tip or a teammate pulled away.</li>
   </ol>
   <ul>
     <li>Keep the facilitator key to yourself: it shows the answer.</li>
     <li>Your own dashboard shows the game but not the player buttons, because players act from their own chats.</li>
-    <li>To end a drill early, ask Claude to give up the game with your facilitator key.</li>
+    <li>To end a drill early, ask your assistant to give up the game with your facilitator key.</li>
   </ul>
 
   <h2 id="series">Practice series</h2>
   <ul>
-    <li>Ask Claude to "start a practice series of the beginner scenarios for 14 days". You get a series code.</li>
+    <li>Ask your assistant to "start a practice series of the beginner scenarios for 14 days". You get a series code.</li>
     <li>Share it. Each person starts games with that series code; results are reported to the series when each game ends.</li>
     <li><code>get_series_report</code> shows progress per scenario: games solved, average scores, checks over par, hints used and how often impact was mitigated.</li>
     <li>The report is anonymous: no names and no game codes. The series is deleted at its end time, 30 days at most.</li>
   </ul>
 
   <h2 id="dashboard">Dashboard</h2>
-  <p>In Claude apps that show interactive views, <code>start_incident</code>, <code>join_incident</code> and <code>get_game_status</code> also open the incident room, a live dashboard:</p>
+  <p>In apps that support MCP Apps (interactive views in the chat), such as Claude, <code>start_incident</code>, <code>join_incident</code> and <code>get_game_status</code> also open the incident room, a live dashboard:</p>
   <ul>
     <li>The pager: severity, alert, when it fired and whether customers are still affected</li>
     <li>Vital signs: checks against par, hints, attempts and mitigations left, time left, and each player's colour</li>
-    <li>A map of the system, shaded by where the team has looked. Select a component to see what was checked there and to ask Claude to run a check or a mitigation on it.</li>
+    <li>A map of the system, shaded by where the team has looked. Select a component to see what was checked there and to ask your assistant to run a check or a mitigation on it.</li>
     <li>The incident commander checklist: mitigate, declare a severity, escalate, update the status page, find the root cause</li>
     <li>New developments, and the team timeline with an icon for each kind of action</li>
   </ul>
-  <p>Buttons in the dashboard post an ordinary message to Claude in the chat, so every action still goes through Claude and the tools. The dashboard shows only what the text shows, never the answer before the game ends.</p>
+  <p>Buttons in the dashboard post an ordinary message in the chat, so every action still goes through your assistant and the tools. In apps without MCP Apps, the same information comes back as text. The dashboard shows only what the text shows, never the answer before the game ends.</p>
 
   <h2 id="tools">Tools</h2>
-  <p>The server has 17 tools. You never call them yourself: ask Claude in plain words and it picks the tool. Each tool tells Claude whether it only reads or changes something, so Claude can ask you before anything that cannot be undone. Only the fictional game ever changes.</p>
+  <p>The server has 17 tools. You never call them yourself: ask your assistant in plain words and it picks the tool. Each tool tells the assistant whether it only reads or changes something, so it can ask you before anything that cannot be undone. Only the fictional game ever changes.</p>
   <table>
     <thead><tr><th scope="col">Tool</th><th scope="col">Safety</th></tr></thead>
     <tbody>
@@ -309,7 +364,7 @@
   <h3 id="tool-give_up"><code>give_up</code></h3>
   <ul>
     <li><strong>Title:</strong> Give up and reveal the answer</li>
-    <li><strong>What it does:</strong> Ends the game for the whole team, reveals the root cause and scores 0. Claude asks you before running it. A facilitator can end a facilitated game with the key instead of a seat.</li>
+    <li><strong>What it does:</strong> Ends the game for the whole team, reveals the root cause and scores 0. It is marked destructive, so assistants such as Claude ask you before running it. A facilitator can end a facilitated game with the key instead of a seat.</li>
     <li><strong>Safety:</strong> Destructive: ends the game, cannot be undone</li>
     <li><strong>Inputs:</strong>
       <ul>
@@ -416,8 +471,8 @@
       <tr><td>This game is full</td><td>Every seat is taken. Ask whoever started it for a new game with more players.</td></tr>
       <tr><td>That facilitator key does not match</td><td>Only the person who started a facilitated game has the key.</td></tr>
       <tr><td>Unknown or expired series code</td><td>The series reached its end time or the code was mistyped. Start a new series.</td></tr>
-      <tr><td>Too many new games from this network</td><td>Wait a minute. Networks other than Claude's own servers can start 10 games a minute (an IPv6 /64 counts as one network).</td></tr>
-      <tr><td>Claude does not use the tools</td><td>Check the connector is turned on for the chat, then ask again, for example "start an incident".</td></tr>
+      <tr><td>Too many new games from this network</td><td>Wait a minute. Each network can start 10 games a minute; Claude's connector servers share a higher limit (an IPv6 /64 counts as one network).</td></tr>
+      <tr><td>The assistant does not use the tools</td><td>Check the server is connected and turned on for this chat (in some clients, only in agent mode), then ask again, for example "start an incident".</td></tr>
     </tbody>
   </table>
 
@@ -428,7 +483,7 @@
     <li>"Check the logs of orders-api, then the disk of orders-db."</li>
     <li>"My diagnosis: orders-db, disk full, citing those two steps."</li>
   </ol>
-  <p>The game is solved with a diagnosis score of 1100 and the postmortem opens. To see the response score too, before diagnosing ask Claude to "add capacity to orders-db, declare a sev2, escalate to the database team and post a status update: identified, major impact"; the total is then 1350.</p>
+  <p>The game is solved with a diagnosis score of 1100 and the postmortem opens. To see the response score too, before diagnosing ask "add capacity to orders-db, declare a sev2, escalate to the database team and post a status update: identified, major impact"; the total is then 1350.</p>
   <ul>
     <li><code>investigate</code> is annotated as a write (not read-only, not destructive, idempotent) because it records a team step; it changes nothing outside the game.</li>
     <li><code>give_up</code> is the only destructive tool.</li>

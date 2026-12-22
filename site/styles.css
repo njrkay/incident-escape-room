@@ -109,11 +109,26 @@ td code { white-space: nowrap; }
 footer { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; color: var(--graphite); font-size: var(--step--1); }
 footer ul { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 
+/* Landing page demo: the incident room beside an example exchange. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; margin: 2rem 0 0.5rem; }
+.demo .shot { margin: 0; }
+.demo .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.demo figcaption { margin-top: 0.5rem; font-size: var(--step--1); color: var(--graphite); }
+.transcript { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; font-size: var(--step--1); }
+.transcript p { margin: 0 0 0.6rem; }
+.transcript .transcript-label { color: var(--graphite); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; font-weight: 700; }
+.transcript span { display: block; font-size: 0.75rem; font-weight: 700; color: var(--graphite); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.15rem; }
+.transcript .you { background: var(--paper); border-radius: 6px; padding: 0.55rem 0.75rem; margin: 0.9rem 0 0.6rem; }
+.transcript .ai { padding: 0 0.1rem; }
+.transcript .printout { font-size: 0.78rem; padding: 0.6rem 0.75rem; margin: 0.4rem 0 0.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+li code { overflow-wrap: anywhere; }
+
 @media (max-width: 640px) {
   :root { --step-3: 2.1rem; --step-2: 1.45rem; --step-1: 1.15rem; }
   .wrap { padding: 0 1.1rem; }
   .site-nav ul { gap: 1rem; }
   table { font-size: var(--step--1); }
+  .demo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,10 +1,10 @@
 # <img src="site/icon-512.png" alt="Incident Escape Room logo" width="40" align="top"> Incident Escape Room
 
-A remote MCP server for Claude: incident-response practice for on-call engineers and SREs.
+A remote MCP server for incident-response practice, played in your AI assistant: Claude, ChatGPT, Cursor, VS Code, Windsurf, Cline or any other MCP client. Built for on-call engineers and SREs.
 
 **Listed in Claude's connectors directory:** [add Incident Escape Room to Claude](https://claude.ai/directory/incident-escape-room).
 
-Claude reads you a pager alert from a small fictional system: an application, a network, a cloud account or a Kubernetes cluster. You investigate through logs, metrics, traces, configs and deploys, stop the customer impact, run the response, name the root cause, and read the postmortem. The server holds the answer until the game ends, so Claude can coach you without giving it away.
+Your assistant reads you a pager alert from a small fictional system: an application, a network, a cloud account or a Kubernetes cluster. You investigate through logs, metrics, traces, configs and deploys, stop the customer impact, run the response, name the root cause, and read the postmortem. The server holds the answer until the game ends, so the assistant can coach you without giving it away.
 
 - In Claude's directory: https://claude.ai/directory/incident-escape-room
 - Website: https://incident.karthikrenganathan.com
@@ -16,7 +16,7 @@ Claude reads you a pager alert from a small fictional system: an application, a 
 
 - Most engineers learn incident response during a real outage, with customers waiting.
 - Reliability teams rehearse instead, with "Wheel of Misfortune" role-plays and game days, but those need a senior engineer to write a scenario and play the broken system.
-- Here Claude plays the system and the server keeps the answer, so anyone can rehearse on demand, alone or as a team.
+- Here your assistant plays the system and the server keeps the answer, so anyone can rehearse on demand, alone or as a team.
 
 Each game practises the core on-call loop:
 
@@ -46,10 +46,10 @@ It trains diagnosis and first response on small fictional systems. It does not r
 5. **Review.** Read the postmortem: root cause, timeline, contributing factors, ideal path, debrief and scores.
 
 - Par checks, 3 hints, 3 diagnosis attempts and 5 mitigations per game, shared by the team
-- Up to 6 players, each in their own Claude chat, sharing one game code
+- Up to 6 players, each in their own chat, sharing one game code (teammates can use different assistants)
 - Facilitated drills: the facilitator holds a key that shows the answer and lets them inject events
 - Practice series: a set of scenarios for a class or team, with an anonymous report
-- An in-chat dashboard (MCP App) in Claude apps that support it
+- An in-chat dashboard (MCP App) in apps that support MCP Apps, such as Claude; other clients play in plain text
 - Games last 1 hour to 7 days (24 hours by default), series 1 to 30 days, then they are deleted
 
 ## Scenarios
@@ -108,18 +108,33 @@ It trains diagnosis and first response on small fictional systems. It does not r
 
 `start_incident`, `join_incident` and `get_game_status` also link to the dashboard resource `ui://incident-escape-room/dashboard.html`.
 
-## Try it in Claude
+## Connect
 
-1. Open the [Incident Escape Room listing in Claude's directory](https://claude.ai/directory/incident-escape-room) and add it. No sign-in is needed.
-2. Or add it by address: **Settings → Connectors → Add custom connector**, paste `https://mcp-incident.karthikrenganathan.com/mcp` and leave authentication empty.
-3. In a new chat, try these prompts in order:
+Every client uses the same address over Streamable HTTP, with no sign-in or API key: `https://mcp-incident.karthikrenganathan.com/mcp`
+
+| Client | How to add it |
+| --- | --- |
+| Claude | [Add it from the connectors directory](https://claude.ai/directory/incident-escape-room), or **Settings → Connectors → Add custom connector** with the address |
+| Claude Code | `claude mcp add --transport http incident-escape-room https://mcp-incident.karthikrenganathan.com/mcp` |
+| Cursor | `~/.cursor/mcp.json`: `{"mcpServers": {"incident-escape-room": {"url": "https://mcp-incident.karthikrenganathan.com/mcp"}}}` |
+| VS Code | `.vscode/mcp.json`: `{"servers": {"incident-escape-room": {"type": "http", "url": "https://mcp-incident.karthikrenganathan.com/mcp"}}}` |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json`: `{"mcpServers": {"incident-escape-room": {"serverUrl": "https://mcp-incident.karthikrenganathan.com/mcp"}}}` |
+| Cline | MCP Servers → Remote Servers, transport Streamable HTTP (`"type": "streamableHttp"` in the settings file) |
+| ChatGPT | Developer mode on the web: add a custom MCP server with the address and no authentication |
+
+More detail is in the [docs](https://incident.karthikrenganathan.com/docs/#connect).
+
+## Try it
+
+1. Connect your assistant as above.
+2. In a new chat, try these prompts in order. The fixed seed makes the output repeatable:
    - "Start the incident checkout-errors-lunch-peak with seed 42."
    - "Check the logs of orders-api, then the disk of orders-db."
    - "Add capacity to orders-db and declare a sev2."
    - "My diagnosis: orders-db, disk full, citing those two steps."
    - "Show me the postmortem as markdown."
-4. For a team game, ask for "a team incident for 2 players", then in another chat ask to "join game `<code>` as a teammate".
-5. For a drill, ask for "a facilitated team incident for 3 players" and keep the facilitator key to yourself.
+3. For a team game, ask for "a team incident for 2 players", then in another chat ask to "join game `<code>` as a teammate".
+4. For a drill, ask for "a facilitated team incident for 3 players" and keep the facilitator key to yourself.
 
 ## Run locally
 

@@ -1,5 +1,5 @@
 /**
- * A small, readable client for the MCP Apps protocol: how the incident room talks to the Claude app
+ * A small, readable client for the MCP Apps protocol: how the incident room talks to the host app (Claude or another MCP Apps client)
  * that shows it.
  *
  * The page runs in a sandboxed iframe. It exchanges JSON-RPC 2.0 messages with its host (the parent
@@ -167,7 +167,7 @@ export function callTool(name: string, args: Params): Promise<ToolResult> {
   return request<ToolResult>("tools/call", { name, arguments: args });
 }
 
-/** Post a chat message to Claude on the user's behalf. */
+/** Post a chat message to the assistant on the user's behalf. */
 export function sendMessage(text: string): Promise<unknown> {
   return request("ui/message", { role: "user", content: [{ type: "text", text }] });
 }
